@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>LiveSync-Bridge</Name>
+  <Repository>harshl/obsidian-livesync-bridge:latest</Repository>
+  <Registry>https://hub.docker.com/r/harshl/obsidian-livesync-bridge</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/theharshl/obsidian-livesync-bridge</Support>
+  <Project>https://github.com/vrtmrz/livesync-bridge</Project>
+  <Overview>
+    LiveSync Bridge is a custom replicator between Self-hosted LiveSync (CouchDB) remote vaults and local storage. It enables multi-directional synchronization between Obsidian vaults across different peers, supporting both CouchDB and filesystem storage backends. Useful for syncing vault content between servers, between CouchDB instances with different passphrases, or between a CouchDB vault and a local filesystem path.
+
+    Configuration is done by editing config.json in the Config Directory path. See the sample file at that path (config.sample.json) and the project README for full configuration options.
+  </Overview>
+  <Category>Tools:</Category>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/theharshl/unraid-ca-templates/main/livesync-bridge.xml</TemplateURL>
+  <Icon>https://github.com/obsidianmd.png</Icon>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>A running CouchDB instance (e.g. the Self-hosted LiveSync CouchDB container) and a completed config.json placed in the Config Directory before first start.</Requires>
+
+  <Config
+    Name="Config Directory"
+    Target="/app/dat"
+    Default="/mnt/user/appdata/livesync-bridge/config"
+    Mode="rw"
+    Description="Contains config.json which defines all peers and sync settings. Copy config.sample.json to config.json and edit before starting the container. This directory is also where the sample config file is located."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false">/mnt/user/appdata/livesync-bridge/config</Config>
+
+  <Config
+    Name="Data Directory"
+    Target="/app/data"
+    Default="/mnt/user/appdata/livesync-bridge/data"
+    Mode="rw"
+    Description="Runtime state including the heartbeat file used by the container health check. Any storage-type peers with a baseDir starting with 'data/' will write vault files here."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false">/mnt/user/appdata/livesync-bridge/data</Config>
+
+  <Config
+    Name="Deno Cache"
+    Target="/app/.deno_cache"
+    Default="/mnt/user/appdata/livesync-bridge/deno_cache"
+    Mode="rw"
+    Description="Deno module cache. Persisting this directory avoids re-downloading all dependencies on every container restart, significantly speeding up startup time after the first run."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false">/mnt/user/appdata/livesync-bridge/deno_cache</Config>
+
+  <Config
+    Name="Full Sync on Start"
+    Target="LSB_FULL_SYNC"
+    Default="false"
+    Mode=""
+    Description="Set to 'true' to force a full scan and sync of all peers on the next container start. Useful after a period of downtime or after adding a new peer. The bridge automatically resets this to 'false' after the full sync completes."
+    Type="Variable"
+    Display="always"
+    Required="false"
+    Mask="false">false</Config>
+
+</Container>
